@@ -49,5 +49,5 @@ const title = document.querySelector('#work_name').textContent
 ### circle
 
 ```js
-const circle = document.querySelector('.maker_name').textContent
+const circle = document.querySelector('a.c-productInfo__makerName').textContent
 ```
