@@ -6,12 +6,12 @@
 
 ## 技術スタック
 
-- **言語:** TypeScript, Shell Script, Ruby
+- **言語:** TypeScript, C#, Shell Script, Ruby
 - **実行環境:** Node.js
 - **主要ライブラリ:**
-    - `puppeteer`: Webサイトのスクレイピングに使用します。
+    - `puppeteer-core`: Webサイトのスクレイピングに使用します。
     - `typescript`: プロジェクトの主要な開発言語です。
-- **コンテナ技術:** Docker
+- **コンテナ技術:** Docker (bin/rename-*.sh だけ)
 
 ## プロジェクト構造
 
@@ -22,13 +22,11 @@
 │   ├── scrape-dmm.sh # DMMから作品情報をスクレイピングする
 │   ├── rename-dlsite.sh # DLsiteの作品をリネームする
 │   └── rename-dmm.sh # DMMの作品をリネームする
+├── tray/ # Windows用の常駐アプリ (C#)
 ├── src/ # TypeScriptのソースコード
 │   ├── dlsite-scraper.ts # DLsite用のスクレイピングロジック
 │   ├── dmm-scraper.ts # DMM用のスクレイピングロジック (想定)
 │   └── index.ts # エントリーポイント
-├── container/ # Docker関連の設定
-│   └── puppeteer/
-│       └── Dockerfile # Puppeteer実行用のDockerfile
 ├── data/ # スクレイピング結果のデータなどを格納
 ├── dest/ # リネーム後のファイルの出力先
 ├── downloads/ # リネーム対象のダウンロード済みファイルを格納

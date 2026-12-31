@@ -1,12 +1,4 @@
 services:
-  puppeteer:
-    build:
-      context: container/puppeteer
-    volumes:
-      - /etc/group:/etc/group:ro
-      - /etc/passwd:/etc/passwd:ro
-      - .:/app
-    working_dir: /app
   ruby:
     image: ruby:3.4.1-slim-bookworm
     tty: true

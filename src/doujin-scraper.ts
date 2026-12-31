@@ -1,45 +1,28 @@
-import * as puppeteer from 'puppeteer'
+import { checkResponse, formatName, type Scraper } from './scraper'
 
-class DoujinScraper {
-  private browser: puppeteer.Browser
-  cid: string
-  circle: string
-  title: string
+const scrapeFanza: Scraper = async (page, cid) => {
+  checkResponse(await page.goto(
+    `https://www.dmm.co.jp/dc/doujin/-/detail/=/cid=${cid}/`,
+    { waitUntil: 'domcontentloaded' }))
 
-  constructor(browser: puppeteer.Browser, cid: string) {
-    this.browser = browser
-    this.cid = cid
+  if (page.url().includes('age_check')) {
+    // クラス名は頻繁に変わるので、リンク先で「はい」を選ぶ
+    const [response] = await Promise.all([
+      page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      page.$eval('a[href*="declared=yes"]', a => (a as HTMLAnchorElement).click())
+    ])
+    checkResponse(response)
   }
 
-  async fetch(): Promise<DoujinScraper> {
-    const page = await this.browser.newPage()
-    await page.goto(`https://www.dmm.co.jp/dc/doujin/-/detail/=/cid=${this.cid}`, { timeout: 60 * 10 * 1000 })
-  
-    const click_url = page.url()
-
-    if ( click_url.match(/age_check/)) {
-      await Promise.all([
-        page.click('.css-w5doa7'),
-        page.waitForNavigation()
-      ])
+  const { circle, title } = await page.evaluate(() => {
+    const heading = document.querySelector('.productTitle__txt')?.cloneNode(true) as Element | undefined
+    heading?.querySelectorAll('span').forEach(span => span.remove()) // 【50%OFF】など
+    return {
+      circle: document.querySelector('.circleName__txt')?.textContent ?? null,
+      title: heading?.textContent ?? null
     }
-
-    this.circle = await page.$eval('.circleName__txt', el => el.textContent)
-  
-    this.title = await page.$eval('.productTitle__txt', title => {
-      const sales = title.querySelectorAll('span')
-      sales.forEach((node) => title.removeChild(node))
-      return title.textContent.trim()
-    })
-    await page.screenshot({ path: `./ss/${this.cid}.png` })
-    await page.close()
-  
-    return new Promise(resolve => resolve(this))
-  }
-
-  get basename(): string {
-    return `[${this.circle}]${this.title}`
-  }
+  })
+  return formatName(page, circle, title)
 }
 
-export default DoujinScraper
+export default scrapeFanza

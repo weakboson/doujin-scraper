@@ -3,16 +3,20 @@
 
 require 'fileutils'
 
+# Windowsで使えない文字を、見た目の近い文字に置き換える (tray/FileNames.cs と同じ対応)
 SPECIAL_LETTERS_MAP = {
   '/' => "\u2044",
-  ':' => '：' # 例えばコロンも対応するとしたら
+  ':' => '：',
+  '?' => '？',
+  '*' => '＊',
+  '"' => '＂',
+  '<' => '＜',
+  '>' => '＞',
+  '|' => '｜',
+  '\\' => '＼'
 }.freeze
 def substitute_special_letters(original)
-  sub_name = original.dup
-  SPECIAL_LETTERS_MAP.each do |k, v|
-    sub_name.gsub!(k, v)
-  end
-  sub_name
+  original.gsub(%r{[/:?*"<>|\\]}, SPECIAL_LETTERS_MAP).gsub(/[[:cntrl:]]/, ' ').strip
 end
 
 BASEDIR = '/app/downloads'

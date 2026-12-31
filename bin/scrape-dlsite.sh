@@ -2,6 +2,6 @@
 set -eu
 source bin/base.sh
 
-ls -1 ${BASEDIR}/?J*.zip | xargs basename -s .zip \
-  | docker compose run --rm -u ${UID}:${GID} puppeteer node dest/dlsite.js \
+find "${BASEDIR}" -maxdepth 1 -name 'RJ*.zip' -exec basename -s .zip {} \; \
+  | node dest/dlsite.js \
   >| data/dlsite-map.txt

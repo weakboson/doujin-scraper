@@ -8,3 +8,8 @@ data/*
 !data/.gitkeep
 ss/*
 !ss/.gitkeep
+
+# 常駐アプリ
+/app/
+/tray/bin/
+/tray/obj/

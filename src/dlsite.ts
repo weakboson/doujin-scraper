@@ -1,32 +1,4 @@
-import * as puppeteer from 'puppeteer'
-import Dlsite from './dlsite-scraper'
-import * as readline from 'readline'
+import { runCli } from './cli'
+import scrapeDlsite from './dlsite-scraper'
 
-function stdin(): string[] {
-  const reader = readline.createInterface({
-    input: process.stdin
-  })
-  
-  const buf = []
-  
-  reader.on('line', (line) => buf.push(line.trim()))
-
-  return buf
-}
-
-(async () => {
-  const cids = stdin()
-
-  const browser = await puppeteer.launch({
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox'
-    ]
-  })
-
-  for (let i = 0; i < cids.length; i++) {
-    const doujin = await (new Dlsite(browser, cids[i])).fetch();
-    console.log(`${doujin.cid}\t${doujin.basename}`)
-  }
-  await browser.close()
-})()
+runCli(scrapeDlsite, 'data/dlsite-failed.log').catch(e => { console.error(e); process.exit(1) })
